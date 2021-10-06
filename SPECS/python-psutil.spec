@@ -13,17 +13,17 @@
 
 Name:           python-%{srcname}
 Version:        5.4.3
-Release:        10%{?dist}
+Release:        11%{?dist}
 Summary:        %{sum}
 
 License:        BSD
 URL:            https://github.com/giampaolo/psutil
 Source0:        https://github.com/giampaolo/psutil/archive/release-%{version}.tar.gz#/%{srcname}-%{version}.tar.gz
-#
-# Disable upstream failing test
-# https://github.com/giampaolo/psutil/issues/946
-#
-#Patch0:         psutil-5.4.3-disable-broken-tests.patch
+
+# Fix CVE-2019-18874: double free because of refcount mishandling
+# Resolved upstream: https://github.com/giampaolo/psutil/commit/7d512c8e4442a896d56505be3e78f1156f443465
+# and https://github.com/giampaolo/psutil/commit/3a9bccfd2c6d2e6538298cd3892058b1204056e0
+Patch0:         CVE-2019-18874.patch
 
 BuildRequires:  procps-ng
 
@@ -71,7 +71,7 @@ ifconfig, nice, ionice, iostat, iotop, uptime, pidof, tty, who, taskset, pmap.
 
 
 %prep
-%autosetup -p0 -n %{srcname}-release-%{version}
+%autosetup -p1 -n %{srcname}-release-%{version}
 
 # Remove shebangs
 find psutil -name \*.py | while read file; do
@@ -119,6 +119,10 @@ done
 
 
 %changelog
+* Mon Jul 26 2021 Charalampos Stratakis <cstratak@redhat.com> - 5.4.3-11
+- Security fix for CVE-2019-18874: double free because of refcount mishandling
+Resolves: rhbz#1772014
+
 * Mon Aug 05 2019 Athos Ribeiro <athos@redhat.com> - 5.4.3-10
 - Smoke tests shall only run unicode tests
 
